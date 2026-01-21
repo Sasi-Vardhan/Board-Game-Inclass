@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DiceQuest - Classroom Board Game</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/modal.css">
+  <link rel="stylesheet" href="css/toast.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1>🎲 DiceQuest</h1>
+      <p class="subtitle">Classroom Board Game with Question System</p>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Left Panel: Teacher Controls -->
+      <aside class="teacher-panel">
+        <h2>👨‍🏫 Teacher Controls</h2>
+        
+        <!-- Mode Selection -->
+        <section class="control-section">
+          <h3>1. Select Mode</h3>
+          <div class="radio-group">
+            <label>
+              <input type="radio" name="mode" id="mode-individual" value="INDIVIDUAL">
+              Individual (Students)
+            </label>
+            <label>
+              <input type="radio" name="mode" id="mode-team" value="TEAM">
+              Team Mode
+            </label>
+          </div>
+        </section>
+
+        <!-- Participants Upload -->
+        <section class="control-section">
+          <h3>2. Import Participants</h3>
+          <input type="file" id="participants-file" accept=".csv,.xlsx,.xls">
+          <p class="help-text">Upload CSV or XLSX with participant data</p>
+        </section>
+
+        <!-- Questions Upload (Optional) -->
+        <section class="control-section">
+          <h3>3. Custom Questions (Optional)</h3>
+          <input type="file" id="questions-file" accept=".csv">
+          <label class="checkbox-label">
+            <input type="checkbox" id="questions-merge">
+            Merge with default questions
+          </label>
+          <p class="help-text">Upload CSV to replace or merge questions</p>
+        </section>
+
+        <!-- Game Controls -->
+        <section class="control-section">
+          <h3>4. Game Controls</h3>
+          <button id="start-game-btn" class="btn btn-primary">▶️ Start Game</button>
+          <button id="pause-game-btn" class="btn btn-warning" style="display:none;">⏸️ Pause</button>
+          <button id="resume-game-btn" class="btn btn-success" style="display:none;">▶️ Resume</button>
+          
+          <div class="reset-controls">
+            <button id="reset-soft-btn" class="btn btn-secondary">🔄 Reset Game</button>
+            <button id="reset-hard-btn" class="btn btn-danger">🗑️ Clear All</button>
+          </div>
+        </section>
+
+        <!-- Dice Controls -->
+        <section class="control-section">
+          <h3>5. Dice & Turns</h3>
+          <div id="dice-display" class="dice-display">-</div>
+          <button id="roll-dice-btn" class="btn btn-primary btn-large">🎲 Roll Dice</button>
+          <button id="skip-turn-btn" class="btn btn-secondary">⏭️ Skip Turn</button>
+          
+          <div class="manual-dice-control">
+            <label>
+              <input type="checkbox" id="manual-dice-toggle">
+              Manual Dice Override
+            </label>
+            <input type="number" id="manual-dice-value" min="1" max="6" placeholder="1-6" disabled>
+          </div>
+        </section>
+
+        <!-- Export & View -->
+        <section class="control-section">
+          <h3>6. Export & View</h3>
+          <button id="export-btn" class="btn btn-success">📥 Download Scores</button>
+          <button id="view-answer-board-btn" class="btn btn-info">📋 View Answer Key</button>
+        </section>
+      </aside>
+
+      <!-- Center: Game Board -->
+      <main class="game-area">
+        <div id="current-player" class="current-player">
+          <p>Select participants and start game</p>
+        </div>
+        
+        <div id="board" class="board">
+          <p class="board-empty">Board will appear after starting game</p>
+        </div>
+      </main>
+
+      <!-- Right Panel: Leaderboard -->
+      <aside id="leaderboard" class="leaderboard">
+        <div class="leaderboard-empty">
+          <p>Leaderboard will appear here</p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Question Modal -->
+    <div id="question-modal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Question</h2>
+          <button id="close-modal-btn" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="player-info-modal">
+            <strong id="modal-player-name">Player Name</strong>
+          </div>
+          
+          <div class="question-meta">
+            <span id="modal-question-category" class="category-badge">Category</span>
+            <span id="modal-question-difficulty" class="difficulty-badge">Difficulty</span>
+            <span id="modal-question-points" class="points-badge">Points</span>
+          </div>
+          
+          <div class="question-content">
+            <p id="modal-question-text">Question text will appear here</p>
+          </div>
+          
+          <div class="answer-controls">
+            <button id="show-answer-btn" class="btn btn-info">Show Answer</button>
+          </div>
+          
+          <div id="modal-answer-section" class="answer-section" style="display:none;">
+            <h4>Correct Answer:</h4>
+            <p id="modal-answer-text" class="answer-text"></p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="mark-correct-btn" class="btn btn-success btn-large">✅ Correct</button>
+          <button id="mark-wrong-btn" class="btn btn-danger btn-large">❌ Wrong</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End Game Modal -->
+    <div id="end-game-modal" class="modal">
+      <div class="modal-content">
+        <div id="end-game-content">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Answer Board Modal -->
+    <div id="answer-board-modal" class="modal">
+      <div class="modal-content modal-large">
+        <div class="modal-header">
+          <h2>📋 Answer Key Sheet</h2>
+          <button id="close-answer-board-btn" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="answer-board-content">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendor Libraries -->
+  <script src="js/vendor/xlsx.full.min.js"></script>
+
+  <!-- App Modules -->
+  <script src="js/constants.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/participants.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
